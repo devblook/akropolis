@@ -40,7 +40,7 @@ val scoreboardLibraryVersion = "2.8.0"
 val libsPackage = property("libsPackage") as String
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
 repositories {
