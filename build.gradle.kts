@@ -2,8 +2,8 @@ import java.io.ByteArrayOutputStream
 
 plugins {
     java
-    id("com.gradleup.shadow") version ("9.4.3")
-    id("io.papermc.paperweight.userdev") version ("2.0.0-beta.21")
+    id("com.gradleup.shadow") version ("9.6.1")
+    id("io.papermc.paperweight.userdev") version ("2.0.0-beta.24")
 }
 
 group = "me.zetastormy"
@@ -35,7 +35,7 @@ version = buildString {
     }
 }
 
-val scoreboardLibraryVersion = "2.8.0"
+val scoreboardLibraryVersion = "2.8.3"
 
 val libsPackage = property("libsPackage") as String
 
@@ -52,21 +52,21 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("1.21.6-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("26.3.build.263-stable")
 
     implementation("net.megavex:scoreboard-library-api:$scoreboardLibraryVersion")
     runtimeOnly("net.megavex:scoreboard-library-implementation:$scoreboardLibraryVersion")
 
-    compileOnly(platform("net.kyori:adventure-bom:4.23.0"))
+    compileOnly(platform("net.kyori:adventure-bom:5.2.0"))
     compileOnly("net.kyori:adventure-text-minimessage")
     compileOnly("net.kyori:adventure-api")
 
-    compileOnly("me.clip:placeholderapi:2.12.2")
+    compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.arcaniax:HeadDatabase-API:1.3.2")
 
-    implementation("com.github.cryptomorin:XSeries:13.7.1")
+    implementation("com.github.cryptomorin:XSeries:14.0.0")
 
-    compileOnly("io.github.miniplaceholders:miniplaceholders-api:3.1.0")
+    compileOnly("io.github.miniplaceholders:miniplaceholders-api:3.2.0")
     compileOnly("com.github.koca2000:NoteBlockAPI:1.7.0")
 }
 
