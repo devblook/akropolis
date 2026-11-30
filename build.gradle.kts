@@ -38,7 +38,7 @@ version = buildString {
 val libsPackage = property("libsPackage") as String
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
 repositories {
@@ -94,7 +94,7 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("1.21.6-R0.1-SNAPSHOT")
+    paperweight.paperDevBundle("26.3.build.263-stable")
 
     implementation(libs.configurate.yaml)
     // Interfaces support
