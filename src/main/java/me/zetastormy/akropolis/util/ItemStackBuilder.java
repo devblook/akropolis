@@ -71,7 +71,7 @@ public class ItemStackBuilder {
         this.itemStack = item;
     }
 
-    public static ItemStackBuilder getItemStack(ConfigurationSection section, Player player) {
+    public static ItemStackBuilder getItemStack(ConfigurationSection section, boolean parsePlaceholders, Player player) {
         ItemStack item = parseMaterial(section);
         ItemStackBuilder builder = new ItemStackBuilder(item);
 
@@ -101,7 +101,7 @@ public class ItemStackBuilder {
         if (section.contains("display_name")) {
             Component displayName = TextUtil.parse(section.getString("display_name"));
 
-            builder.withName(displayName, player);
+            builder.withName(displayName, player, parsePlaceholders);
         }
 
         if (section.contains("lore")) {
@@ -111,7 +111,7 @@ public class ItemStackBuilder {
                 lore.add(TextUtil.parse(line));
             }
 
-            if (player != null)
+            if (player != null && parsePlaceholders)
                 builder.withLore(lore, player);
             else
                 builder.withLore(lore);
@@ -170,8 +170,16 @@ public class ItemStackBuilder {
         return builder;
     }
 
+    public static ItemStackBuilder getItemStack(ConfigurationSection section, Player player) {
+        return getItemStack(section, true, player);
+    }
+
+    public static ItemStackBuilder getItemStack(ConfigurationSection section, boolean parsePlaceholders) {
+        return getItemStack(section, parsePlaceholders, null);
+    }
+
     public static ItemStackBuilder getItemStack(ConfigurationSection section) {
-        return getItemStack(section, null);
+        return getItemStack(section, true);
     }
 
     public static ItemStack parseMaterial(ConfigurationSection section) {
@@ -242,6 +250,10 @@ public class ItemStackBuilder {
     }
 
     public void withName(Component name, Player player) {
+        this.withName(name, player, true);
+    }
+
+    public void withName(Component name, Player player, boolean parsePlaceholders) {
         ItemMeta itemMeta = itemStack.getItemMeta();
 
         if (itemMeta == null) {
@@ -250,8 +262,10 @@ public class ItemStackBuilder {
             return;
         }
 
-        name = PlaceholderUtil.setPlaceholders(TextUtil.raw(name), player)
-        .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+        if (parsePlaceholders) {
+            name = PlaceholderUtil.setPlaceholders(TextUtil.raw(name), player);
+        }
+        name = name.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
         itemMeta.displayName(name);
         itemStack.setItemMeta(itemMeta);
     }
