@@ -37,8 +37,8 @@ import me.zetastormy.akropolis.module.modules.player.FightModeManager;
 public class FightMode extends HotbarItem {
     private final FightModeManager fightModeManager;
 
-    public FightMode(HotbarManager hotbarManager, ItemStack item, int slot, String keyValue) {
-        super(hotbarManager, item, slot, keyValue);
+    public FightMode(HotbarManager hotbarManager, int slot, String keyValue) {
+        super(hotbarManager, slot, keyValue);
 
         this.fightModeManager = (FightModeManager) getPlugin().getModuleManager().getModule(ModuleType.FIGHT_MODE);
     }
@@ -46,6 +46,21 @@ public class FightMode extends HotbarItem {
     @Override
     protected void onInteract(Player player) {
         // Not used.
+    }
+
+    public String getRefreshMode() {
+        return this.fightModeManager.getRefreshMode();
+    }
+
+    @Override
+    public long getRefreshRate() {
+        return this.fightModeManager.getRefreshRate();
+    }
+
+    @Override
+    protected boolean isRefreshEnabledImpl(final Player player) {
+        final String mode = this.getRefreshMode();
+        return mode.equalsIgnoreCase("ON") || (mode.equalsIgnoreCase("WHILE_NOT_FIGHTING") && !this.fightModeManager.isInFightMode(player.getUniqueId()));
     }
 
     @Override

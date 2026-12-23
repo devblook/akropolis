@@ -29,7 +29,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import me.zetastormy.akropolis.AkropolisPlugin;
 import me.zetastormy.akropolis.config.ConfigType;
@@ -39,12 +38,11 @@ import me.zetastormy.akropolis.module.ModuleType;
 import me.zetastormy.akropolis.module.modules.hotbar.items.CustomItem;
 import me.zetastormy.akropolis.module.modules.hotbar.items.FightMode;
 import me.zetastormy.akropolis.module.modules.hotbar.items.PlayerHider;
-import me.zetastormy.akropolis.util.ItemStackBuilder;
 
 public class HotbarManager extends Module implements LifeCycle {
     private List<HotbarItem> hotbarItems;
     private Map<UUID, List<HotbarItem>> players;
-    private String globalRefreshMode = "on";
+    private String globalRefreshMode = "ON";
     private long globalRefreshRate;
 
     public HotbarManager(AkropolisPlugin plugin) {
@@ -64,14 +62,14 @@ public class HotbarManager extends Module implements LifeCycle {
             return;
         }
 
-        final String rawGlobalRefreshMode = customItemsSections.getString("refresh.mode", "on");
-        if (!rawGlobalRefreshMode.equalsIgnoreCase("on") && !rawGlobalRefreshMode.equalsIgnoreCase("off")) {
+        final String rawGlobalRefreshMode = customItemsSections.getString("refresh.mode", "ON");
+        if (!rawGlobalRefreshMode.equalsIgnoreCase("ON") && !rawGlobalRefreshMode.equalsIgnoreCase("OFF")) {
             this.getPlugin().getSLF4JLogger().warn(
                 "Invalid value '{}' in path '{}.refresh.mode', using default",
                 rawGlobalRefreshMode,
                 customItemsSections.getCurrentPath()
             );
-            this.globalRefreshMode = "on";
+            this.globalRefreshMode = "ON";
         } else {
             this.globalRefreshMode = rawGlobalRefreshMode;
         }
@@ -87,8 +85,7 @@ public class HotbarManager extends Module implements LifeCycle {
         if (fightModeSection == null) {
             getPlugin().getLogger().severe("Fight mode item configuration section is missing!");
         } else if (fightModeSection.getBoolean("enabled")) {
-            ItemStack item = ItemStackBuilder.getItemStack(fightModeSection.getConfigurationSection("item"), false).build();
-            FightMode fightMode = new FightMode(this, item, fightModeSection.getInt("slot"), "FIGHT_MODE_ITEM");
+            FightMode fightMode = new FightMode(this, fightModeSection.getInt("slot"), "FIGHT_MODE_ITEM");
             fightMode.setConfigurationSection(fightModeSection.getConfigurationSection("item"));
 
             fightMode.setDisableMovement(fightModeSection.getBoolean("disable_inventory_movement"));
@@ -100,20 +97,8 @@ public class HotbarManager extends Module implements LifeCycle {
         if (hiderSection == null) {
             getPlugin().getLogger().severe("Player hider item configuration section is missing!");
         } else if (hiderSection.getBoolean("enabled")) {
-            boolean playersHidden = config.getBoolean("join_settings.players_hidden", false);
-            ItemStack item;
-            ConfigurationSection section;
-
-            if (playersHidden) {
-                section = hiderSection.getConfigurationSection("hidden");
-                item = ItemStackBuilder.getItemStack(section, false).build();
-            } else {
-                section = hiderSection.getConfigurationSection("not_hidden");
-                item = ItemStackBuilder.getItemStack(section, false).build();
-            }
-
-            PlayerHider playerHider = new PlayerHider(this, item, hiderSection.getInt("slot"), "PLAYER_HIDER");
-            playerHider.setConfigurationSection(section);
+            PlayerHider playerHider = new PlayerHider(this, hiderSection.getInt("slot"), "PLAYER_HIDER");
+            playerHider.setConfigurationSection(hiderSection);
 
             playerHider.setDisableMovement(hiderSection.getBoolean("disable_inventory_movement"));
             registerHotbarItem(playerHider);
@@ -137,8 +122,7 @@ public class HotbarManager extends Module implements LifeCycle {
         }
 
         for (String itemEntry : itemsSection.getKeys(false)) {
-            ItemStack item = ItemStackBuilder.getItemStack(itemsSection.getConfigurationSection(itemEntry), false).build();
-            CustomItem customItem = new CustomItem(this, item, itemsSection.getInt(itemEntry + ".slot"), itemEntry);
+            CustomItem customItem = new CustomItem(this, itemsSection.getInt(itemEntry + ".slot"), itemEntry);
 
             if (itemsSection.contains(itemEntry + ".permission")) {
                 customItem.setPermission(itemsSection.getString(itemEntry + ".permission"));

@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -34,9 +34,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.persistence.PersistentDataType;
 
 import me.zetastormy.akropolis.config.ConfigType;
 import me.zetastormy.akropolis.config.Message;
@@ -47,35 +44,63 @@ import net.kyori.adventure.text.Component;
 
 public class PlayerHider extends HotbarItem {
     private final List<UUID> hidden;
-    private final ItemStack hiddenItem;
-    private final ItemStack notHiddenItem;
-    private final boolean playersHidden;
+    private final boolean playersHiddenOnJoin;
+    private final ConfigurationSection hiddenItemSection;
+    private final ConfigurationSection notHiddenItemSection;
     private final int cooldown;
+    private String refreshMode = "OFF";
+    private long refreshRate;
 
-    public PlayerHider(HotbarManager hotbarManager, ItemStack item, int slot, String keyValue) {
-        super(hotbarManager, item, slot, keyValue);
+    public PlayerHider(HotbarManager hotbarManager, int slot, String keyValue) {
+        super(hotbarManager, slot, keyValue);
         hidden = new ArrayList<>();
 
         FileConfiguration config = getHotbarManager().getConfig(ConfigType.SETTINGS);
+        this.hiddenItemSection = config.getConfigurationSection("player_hider.hidden");
+        this.notHiddenItemSection = config.getConfigurationSection("player_hider.not_hidden");
 
-        ItemStack hiddenItem = ItemStackBuilder.getItemStack(config.getConfigurationSection("player_hider.hidden")).build();
-        ItemStack notHiddenItem = ItemStackBuilder.getItemStack(config.getConfigurationSection("player_hider.not_hidden")).build();
+        String rawMode = config.getString("player_hider.refresh.mode", "ON");
+        if (!rawMode.equalsIgnoreCase("ON") && !rawMode.equalsIgnoreCase("OFF")) {
+            this.getPlugin().getSLF4JLogger().warn(
+                "Invalid player hider refresh mode '{}' in path '{}', using default",
+                rawMode,
+                "player_hider.refresh.mode"
+            );
+            rawMode = "ON";
+        }
+        this.refreshMode = rawMode;
 
-        ItemMeta hiddenMeta = hiddenItem.getItemMeta();
-        PersistentDataContainer hiddenContainer = hiddenMeta.getPersistentDataContainer();
-        hiddenContainer.set(NamespacedKey.minecraft("hotbar-item"), PersistentDataType.STRING, keyValue);
+        this.refreshRate = config.getLong("player_hider.refresh.rate", 20);
 
-        ItemMeta notHiddenMeta = notHiddenItem.getItemMeta();
-        PersistentDataContainer notHiddenContainer = notHiddenMeta.getPersistentDataContainer();
-        notHiddenContainer.set(NamespacedKey.minecraft("hotbar-item"), PersistentDataType.STRING, keyValue);
-
-        hiddenItem.setItemMeta(hiddenMeta);
-        notHiddenItem.setItemMeta(notHiddenMeta);
-
-        this.hiddenItem = hiddenItem;
-        this.notHiddenItem = notHiddenItem;
-        playersHidden = config.getBoolean("join_settings.players_hidden");
+        this.playersHiddenOnJoin = config.getBoolean("join_settings.players_hidden", false);
         cooldown = config.getInt("player_hider.cooldown");
+    }
+
+    @Override
+    public void setConfigurationSection(final ConfigurationSection section) {
+        if (this.playersHiddenOnJoin) {
+            super.setConfigurationSection(section.getConfigurationSection("hidden"));
+        } else {
+            super.setConfigurationSection(section.getConfigurationSection("not_hidden"));
+        }
+    }
+
+    @Override
+    protected ItemStack buildRawItem(final Player player) {
+        if (this.hidden.contains(player.getUniqueId())) {
+            return ItemStackBuilder.getItemStack(this.hiddenItemSection, player).build();
+        } else {
+            return ItemStackBuilder.getItemStack(this.notHiddenItemSection, player).build();
+        }
+    }
+
+    public boolean isRefreshEnabledImpl(Player player) {
+        return this.refreshMode.equalsIgnoreCase("ON");
+    }
+
+    @Override
+    public long getRefreshRate() {
+        return this.refreshRate;
     }
 
     @SuppressWarnings("deprecation")
@@ -94,7 +119,7 @@ public class PlayerHider extends HotbarItem {
             hidden.add(player.getUniqueId());
             Message.PLAYER_HIDER_HIDDEN.send(player);
 
-            player.getInventory().setItem(getSlot(), hiddenItem);
+            player.getInventory().setItem(getSlot(), this.buildItem(player));
         } else {
             for (Player pl : Bukkit.getServer().getOnlinePlayers()) {
                 player.showPlayer(pl);
@@ -103,7 +128,7 @@ public class PlayerHider extends HotbarItem {
             hidden.remove(player.getUniqueId());
             Message.PLAYER_HIDER_SHOWN.send(player);
 
-            player.getInventory().setItem(getSlot(), notHiddenItem);
+            player.getInventory().setItem(getSlot(), this.buildItem(player));
         }
     }
 
@@ -134,7 +159,7 @@ public class PlayerHider extends HotbarItem {
             player.hidePlayer(playerToHide);
         });
 
-        if (playersHidden) {
+        if (playersHiddenOnJoin) {
             for (Player player : Bukkit.getServer().getOnlinePlayers()) {
                 playerToHide.hidePlayer(player);
             }

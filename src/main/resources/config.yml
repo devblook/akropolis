@@ -640,6 +640,18 @@ fight_mode:
     # Any other item that isn't the sword should be held for this amount of time to deactivate the fight mode.
     deactivate: 5
 
+  # Should we refresh the fight mode item?
+  # This does NOT include the armor
+  refresh:
+    # Available modes:
+    # "ON" (always enabled)
+    # "OFF" (always disabled)
+    # "WHILE_NOT_FIGHTING" (refreshes item while the fight mode is disabled)
+    mode: "WHILE_NOT_FIGHTING"
+
+    # Refresh rate in ticks (20 ticks = 1 second)
+    rate: 20
+
   # The item that will toggle the fight mode and also the sword used to fight.
   item:
     material: NETHERITE_SWORD
@@ -707,6 +719,14 @@ player_hider:
   # Cooldown in seconds
   # Set to 0 to disable
   cooldown: 3
+
+  # Should we refresh the player hider item?
+  refresh:
+    # Available modes: "ON", "OFF"
+    mode: "ON"
+
+    # Refresh rate in ticks (20 ticks = 1 second)
+    rate: 200
 
   not_hidden:
     material: LIME_DYE
