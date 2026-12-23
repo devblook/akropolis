@@ -528,7 +528,7 @@ custom_join_items:
   disable_inventory_movement: true
 
   # Should we refresh the custom join items' placeholders?
-  # APPLIES TO ALL CUSTOM JOIN ITEMS, BUT CAN BE OVERRIDEN PER ITEM BASIS!
+  # APPLIES TO ALL CUSTOM JOIN ITEMS, BUT CAN BE OVERRIDDEN PER ITEM BASIS!
   refresh:
     # Available modes: "ON", "OFF"
     mode: "ON"
