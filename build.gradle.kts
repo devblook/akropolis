@@ -35,7 +35,7 @@ version = buildString {
     }
 }
 
-val scoreboardLibraryVersion = "2.8.3"
+val scoreboardLibraryVersion = "2.8.4"
 
 val libsPackage = property("libsPackage") as String
 
@@ -52,7 +52,7 @@ repositories {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.3.build.263-stable")
+    paperweight.paperDevBundle("26.3.build.278-stable")
 
     implementation("net.megavex:scoreboard-library-api:$scoreboardLibraryVersion")
     runtimeOnly("net.megavex:scoreboard-library-implementation:$scoreboardLibraryVersion")
@@ -64,7 +64,7 @@ dependencies {
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.arcaniax:HeadDatabase-API:1.3.2")
 
-    implementation("com.github.cryptomorin:XSeries:14.0.0")
+    implementation("com.github.cryptomorin:XSeries:14.1.0")
 
     compileOnly("io.github.miniplaceholders:miniplaceholders-api:3.2.0")
     compileOnly("com.github.koca2000:NoteBlockAPI:1.7.0")

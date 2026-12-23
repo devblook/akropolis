@@ -277,7 +277,18 @@ public class WorldProtect extends Module implements LifeCycle {
                 XMaterial.PURPLE_CONCRETE_STAIRS.get(), XMaterial.PURPLE_CONCRETE_SLAB.get(),
                 XMaterial.MAGENTA_CONCRETE_STAIRS.get(), XMaterial.MAGENTA_CONCRETE_SLAB.get(),
                 XMaterial.PINK_CONCRETE_STAIRS.get(), XMaterial.PINK_CONCRETE_SLAB.get(),
-                XMaterial.STRAW_BED.get()
+                XMaterial.STRAW_BED.get(),
+                XMaterial.BRITTLE_ICE.get(), XMaterial.CALCITE_PILLAR.get(), XMaterial.CALCITE_SLAB.get(),
+                XMaterial.CALCITE_STAIRS.get(), XMaterial.CALCITE_WALL.get(),
+                XMaterial.POLISHED_CALCITE.get(), XMaterial.POLISHED_CALCITE_SLAB.get(),
+                XMaterial.POLISHED_CALCITE_STAIRS.get(), XMaterial.POLISHED_CALCITE_WALL.get(),
+                XMaterial.POLISHED_CALCITE_BRICKS.get(), XMaterial.POLISHED_CALCITE_BRICK_SLAB.get(),
+                XMaterial.POLISHED_CALCITE_BRICK_STAIRS.get(), XMaterial.POLISHED_CALCITE_BRICK_WALL.get(),
+                XMaterial.CHISELED_PACKED_ICE.get(), XMaterial.CHISELED_SOULSHALE.get(), XMaterial.ICE_CRYSTAL.get(),
+                XMaterial.ICICLE.get(), XMaterial.PACKED_ICE_BRICKS.get(), XMaterial.PACKED_ICE_BRICK_STAIRS.get(),
+                XMaterial.PACKED_ICE_BRICK_SLAB.get(), XMaterial.PACKED_ICE_BRICK_WALL.get(),
+                XMaterial.SNOW_BRICKS.get(), XMaterial.SNOW_BRICK_SLAB.get(), XMaterial.SNOW_BRICK_STAIRS.get(),
+                XMaterial.SNOW_BRICK_WALL.get()
             );
 
         INTERACTABLE = rawInteractable.stream().filter(Objects::nonNull).collect(Collectors.toUnmodifiableSet());
