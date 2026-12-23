@@ -527,8 +527,28 @@ custom_join_items:
   # Should we prevent them from moving/dropping the custom items?
   disable_inventory_movement: true
 
+  # Should we refresh the custom join items' placeholders?
+  # APPLIES TO ALL CUSTOM JOIN ITEMS, BUT CAN BE OVERRIDDEN PER ITEM BASIS!
+  refresh:
+    # Available modes: "ON", "OFF"
+    mode: "ON"
+
+    # Refresh rate in ticks (20 ticks = 1 second)
+    rate: 600
+
   items:
     infobook:
+      # Should we refresh THIS item's placeholders?
+      refresh:
+        # Available modes:
+        # "DEFAULT" (uses global refresh settings, ignores rate below)
+        # "ON" (enabled even if global refresh is disabled)
+        # "OFF" (disabled even if global refresh is enabled)
+        mode: "OFF"
+
+        # Refresh rate in ticks (20 ticks = 1 second)
+        rate: 600
+
       material: BOOK
       amount: 1
       slot: 0
@@ -545,7 +565,51 @@ custom_join_items:
         - "[MESSAGE] <dark_gray>» <gray>Store<dark_gray>: <yellow>buy.example.com"
         - "[MESSAGE] <dark_gray>» <gray>Discord<dark_gray>: <yellow>discord.example.com"
         - "[MESSAGE] <reset>"
+    player_head:
+      refresh:
+        # Available modes:
+        # "DEFAULT" (uses global refresh settings, ignores rate below)
+        # "ON" (enabled even if global refresh is disabled)
+        # "OFF" (disabled even if global refresh is enabled)
+        mode: "ON"
+
+        # Refresh rate in ticks (20 ticks = 1 second)
+        rate: 40
+      material: "PLAYER_HEAD"
+      username: "<player>"
+      amount: 1
+      slot: 2
+      display_name: "<yellow><player>'s info</yellow> <gray>(Hover)"
+      lore:
+        - "<dark_gray>» <gold>This item has refreshing placeholders!"
+        - ""
+        - "<white>Current time <gray>(needs PlaceholderAPI LocalTime expansion):"
+        - "<dark_gray>» <yellow><papi:'localtime_time_yyyy-MM-dd'T'HH:mm:ss.SSSZ'>"
+        - ""
+        - "<white>Current ping <gray>(needs MiniPlaceholders Player expansion):"
+        - "<dark_gray>» <yellow><player_ping> ms"
+        - ""
+        - "<white>Current ping <gray>(needs PlaceholderAPI Player expansion):"
+        - "<dark_gray>» <yellow><papi:player_ping> ms"
+        - ""
+        - "<white>Item in hand <gray>(needs PlaceholderAPI Player expansion):"
+        - "<dark_gray>» <yellow><papi:player_item_in_hand>"
+        - ""
+        - "<white>Time played <gray>(needs PlaceholderAPI Statistic expansion):"
+        - "<dark_gray>» <yellow><papi:statistic_time_played>"
+      actions:
+        - "[MESSAGE] <red>You have to hover this item in your inventory to see your info!"
+        - "[SOUND] ENTITY_VILLAGER_NO"
     server_selector:
+      refresh:
+        # Available modes:
+        # "DEFAULT" (uses global refresh settings, ignores rate below)
+        # "ON" (enabled even if global refresh is disabled)
+        # "OFF" (disabled even if global refresh is enabled)
+        mode: "DEFAULT"
+
+        # Refresh rate in ticks (20 ticks = 1 second)
+        rate: 600
       material: NETHER_STAR
       amount: 1
       slot: 4
@@ -575,6 +639,18 @@ fight_mode:
     activate: 5
     # Any other item that isn't the sword should be held for this amount of time to deactivate the fight mode.
     deactivate: 5
+
+  # Should we refresh the fight mode item?
+  # This does NOT include the armor
+  refresh:
+    # Available modes:
+    # "ON" (always enabled)
+    # "OFF" (always disabled)
+    # "WHILE_NOT_FIGHTING" (refreshes item while the fight mode is disabled)
+    mode: "WHILE_NOT_FIGHTING"
+
+    # Refresh rate in ticks (20 ticks = 1 second)
+    rate: 20
 
   # The item that will toggle the fight mode and also the sword used to fight.
   item:
@@ -643,6 +719,14 @@ player_hider:
   # Cooldown in seconds
   # Set to 0 to disable
   cooldown: 3
+
+  # Should we refresh the player hider item?
+  refresh:
+    # Available modes: "ON", "OFF"
+    mode: "ON"
+
+    # Refresh rate in ticks (20 ticks = 1 second)
+    rate: 200
 
   not_hidden:
     material: LIME_DYE

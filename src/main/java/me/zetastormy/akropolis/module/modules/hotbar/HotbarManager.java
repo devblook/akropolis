@@ -20,16 +20,15 @@
 package me.zetastormy.akropolis.module.modules.hotbar;
 
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import me.zetastormy.akropolis.AkropolisPlugin;
 import me.zetastormy.akropolis.config.ConfigType;
@@ -39,11 +38,12 @@ import me.zetastormy.akropolis.module.ModuleType;
 import me.zetastormy.akropolis.module.modules.hotbar.items.CustomItem;
 import me.zetastormy.akropolis.module.modules.hotbar.items.FightMode;
 import me.zetastormy.akropolis.module.modules.hotbar.items.PlayerHider;
-import me.zetastormy.akropolis.util.ItemStackBuilder;
 
 public class HotbarManager extends Module implements LifeCycle {
     private List<HotbarItem> hotbarItems;
-    private Set<UUID> players;
+    private Map<UUID, List<HotbarItem>> players;
+    private String globalRefreshMode = "ON";
+    private long globalRefreshRate;
 
     public HotbarManager(AkropolisPlugin plugin) {
         super(plugin, ModuleType.HOTBAR_ITEMS);
@@ -52,7 +52,7 @@ public class HotbarManager extends Module implements LifeCycle {
     @Override
     public void onEnable() {
         hotbarItems = new ArrayList<>();
-        players = new HashSet<>();
+        players = new HashMap<>();
 
         FileConfiguration config = getConfig(ConfigType.SETTINGS);
         ConfigurationSection customItemsSections = config.getConfigurationSection("custom_join_items");
@@ -61,6 +61,20 @@ public class HotbarManager extends Module implements LifeCycle {
             getPlugin().getLogger().severe("Custom join items configuration section is missing!");
             return;
         }
+
+        final String rawGlobalRefreshMode = customItemsSections.getString("refresh.mode", "ON");
+        if (!rawGlobalRefreshMode.equalsIgnoreCase("ON") && !rawGlobalRefreshMode.equalsIgnoreCase("OFF")) {
+            this.getPlugin().getSLF4JLogger().warn(
+                "Invalid value '{}' in path '{}.refresh.mode', using default",
+                rawGlobalRefreshMode,
+                customItemsSections.getCurrentPath()
+            );
+            this.globalRefreshMode = "ON";
+        } else {
+            this.globalRefreshMode = rawGlobalRefreshMode;
+        }
+
+        this.globalRefreshRate = customItemsSections.getLong("refresh.rate", 600);
 
         if (customItemsSections.getBoolean("enabled")) {
             registerCustomItems(customItemsSections);
@@ -71,8 +85,8 @@ public class HotbarManager extends Module implements LifeCycle {
         if (fightModeSection == null) {
             getPlugin().getLogger().severe("Fight mode item configuration section is missing!");
         } else if (fightModeSection.getBoolean("enabled")) {
-            ItemStack item = ItemStackBuilder.getItemStack(fightModeSection.getConfigurationSection("item")).build();
-            FightMode fightMode = new FightMode(this, item, fightModeSection.getInt("slot"), "FIGHT_MODE_ITEM");
+            FightMode fightMode = new FightMode(this, fightModeSection.getInt("slot"), "FIGHT_MODE_ITEM");
+            fightMode.setConfigurationSection(fightModeSection.getConfigurationSection("item"));
 
             fightMode.setDisableMovement(fightModeSection.getBoolean("disable_inventory_movement"));
             registerHotbarItem(fightMode);
@@ -83,16 +97,8 @@ public class HotbarManager extends Module implements LifeCycle {
         if (hiderSection == null) {
             getPlugin().getLogger().severe("Player hider item configuration section is missing!");
         } else if (hiderSection.getBoolean("enabled")) {
-            boolean playersHidden = config.getBoolean("join_settings.players_hidden", false);
-            ItemStack item;
-
-            if (playersHidden) {
-                item = ItemStackBuilder.getItemStack(hiderSection.getConfigurationSection("hidden")).build();
-            } else {
-                item = ItemStackBuilder.getItemStack(hiderSection.getConfigurationSection("not_hidden")).build();
-            }
-
-            PlayerHider playerHider = new PlayerHider(this, item, hiderSection.getInt("slot"), "PLAYER_HIDER");
+            PlayerHider playerHider = new PlayerHider(this, hiderSection.getInt("slot"), "PLAYER_HIDER");
+            playerHider.setConfigurationSection(hiderSection);
 
             playerHider.setDisableMovement(hiderSection.getBoolean("disable_inventory_movement"));
             registerHotbarItem(playerHider);
@@ -108,6 +114,7 @@ public class HotbarManager extends Module implements LifeCycle {
 
     private void registerCustomItems(ConfigurationSection customItemsSection) {
         ConfigurationSection itemsSection = customItemsSection.getConfigurationSection("items");
+        boolean disableInventoryMovement = customItemsSection.getBoolean("disable_inventory_movement");
 
         if (itemsSection == null) {
             getPlugin().getLogger().severe("Items of custom join items configuration section is missing!");
@@ -115,15 +122,16 @@ public class HotbarManager extends Module implements LifeCycle {
         }
 
         for (String itemEntry : itemsSection.getKeys(false)) {
-            ItemStack item = ItemStackBuilder.getItemStack(itemsSection.getConfigurationSection(itemEntry)).build();
-            CustomItem customItem = new CustomItem(this, item, itemsSection.getInt(itemEntry + ".slot"), itemEntry);
+            CustomItem customItem = new CustomItem(this, itemsSection.getInt(itemEntry + ".slot"), itemEntry);
 
             if (itemsSection.contains(itemEntry + ".permission")) {
                 customItem.setPermission(itemsSection.getString(itemEntry + ".permission"));
             }
 
+            customItem.setGlobalRefreshMode(this.globalRefreshMode);
+            customItem.setGlobalRefreshRate(this.globalRefreshRate);
+            customItem.setDisableMovement(disableInventoryMovement);
             customItem.setConfigurationSection(itemsSection.getConfigurationSection(itemEntry));
-            customItem.setDisableMovement(customItemsSection.getBoolean("disable_inventory_movement"));
             registerHotbarItem(customItem);
         }
     }
@@ -154,14 +162,14 @@ public class HotbarManager extends Module implements LifeCycle {
     }
 
     public boolean hasHotbar(UUID playerUuid) {
-        return players.contains(playerUuid);
+        return players.containsKey(playerUuid);
     }
 
     public List<HotbarItem> getHotbarItems() {
         return hotbarItems;
     }
 
-    public Set<UUID> getPlayers() {
+    public Map<UUID, List<HotbarItem>> getPlayers() {
         return players;
     }
 }

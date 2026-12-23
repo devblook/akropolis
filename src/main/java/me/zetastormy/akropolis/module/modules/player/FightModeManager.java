@@ -56,6 +56,8 @@ public class FightModeManager extends Module implements LifeCycle {
     private List<String> countdownActions;
     private List<String> activatedActions;
     private List<String> deactivatedActions;
+    private String refreshMode;
+    private long refreshRate;
 
     public FightModeManager(AkropolisPlugin plugin) {
         super(plugin, ModuleType.FIGHT_MODE);
@@ -79,6 +81,18 @@ public class FightModeManager extends Module implements LifeCycle {
         List<String> activatedActions = conf.getStringList("actions.activated");
         List<String> deactivatedActions = conf.getStringList("actions.deactivated");
 
+        String rawMode = conf.getString("refresh.mode", "WHILE_NOT_FIGHTING");
+        if (!rawMode.equalsIgnoreCase("ON") && !rawMode.equalsIgnoreCase("OFF") && !rawMode.equalsIgnoreCase("WHILE_NOT_FIGHTING")) {
+            this.getPlugin().getSLF4JLogger().warn(
+                "Invalid fight mode refresh mode '{}' in path '{}', using default",
+                rawMode,
+                conf.getCurrentPath() + ".refresh.mode"
+            );
+            rawMode = "WHILE_NOT_FIGHTING";
+        }
+
+        long refreshRate = conf.getLong("refresh.rate", 20);
+
         this.helmet = helmet;
         this.chestplate = chestplate;
         this.leggings = leggings;
@@ -88,6 +102,8 @@ public class FightModeManager extends Module implements LifeCycle {
         this.countdownActions = countdownActions;
         this.activatedActions = activatedActions;
         this.deactivatedActions = deactivatedActions;
+        this.refreshMode = rawMode;
+        this.refreshRate = refreshRate;
     }
 
     @Override
@@ -95,6 +111,14 @@ public class FightModeManager extends Module implements LifeCycle {
         holdTasks.clear();
         holdTimers.clear();
         fighters.clear();
+    }
+
+    public String getRefreshMode() {
+        return this.refreshMode;
+    }
+
+    public long getRefreshRate() {
+        return this.refreshRate;
     }
 
     public void startActivationTimer(Player player) {

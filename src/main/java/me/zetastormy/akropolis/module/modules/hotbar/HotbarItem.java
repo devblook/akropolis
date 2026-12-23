@@ -21,11 +21,12 @@ package me.zetastormy.akropolis.module.modules.hotbar;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -48,30 +49,20 @@ import org.bukkit.persistence.PersistentDataType;
 
 import me.zetastormy.akropolis.AkropolisPlugin;
 import me.zetastormy.akropolis.util.ItemStackBuilder;
-import me.zetastormy.akropolis.util.text.PlaceholderUtil;
-import me.zetastormy.akropolis.util.text.TextUtil;
 
 public abstract class HotbarItem implements Listener {
     private final HotbarManager hotbarManager;
-    private final ItemStack item;
     private ConfigurationSection configurationSection;
     private final String keyValue;
-    private String permission = null;
     private final int slot;
+    private int refreshTaskId = -1;
+    private String permission = null;
     private boolean disableMovement;
 
-    protected HotbarItem(HotbarManager hotbarManager, ItemStack item, int slot, String keyValue) {
+    protected HotbarItem(HotbarManager hotbarManager, int slot, String keyValue) {
         this.hotbarManager = hotbarManager;
         this.keyValue = keyValue;
         this.slot = slot;
-
-        ItemMeta itemMeta = item.getItemMeta();
-        PersistentDataContainer container = itemMeta.getPersistentDataContainer();
-
-        container.set(NamespacedKey.minecraft("hotbar-item"), PersistentDataType.STRING, keyValue);
-        item.setItemMeta(itemMeta);
-
-        this.item = item;
     }
 
     public AkropolisPlugin getPlugin() {
@@ -82,10 +73,6 @@ public abstract class HotbarItem implements Listener {
         return hotbarManager;
     }
 
-    public ItemStack getItem() {
-        return item;
-    }
-
     protected abstract void onInteract(Player player);
 
     public String getKeyValue() {
@@ -94,6 +81,10 @@ public abstract class HotbarItem implements Listener {
 
     public int getSlot() {
         return slot;
+    }
+
+    public int getRefreshTaskId() {
+        return refreshTaskId;
     }
 
     public void setPermission(String permission) {
@@ -112,22 +103,66 @@ public abstract class HotbarItem implements Listener {
         return configurationSection;
     }
 
-    public void giveItem(Player player) {
+    protected final boolean isRefreshEnabled(final Player player) {
+        return this.hotbarManager.hasHotbar(player.getUniqueId()) && this.isRefreshEnabledImpl(player);
+    }
+
+    protected abstract boolean isRefreshEnabledImpl(final Player player);
+
+    public abstract long getRefreshRate();
+
+    public void giveItem(final Player player) {
         if (permission != null && !player.hasPermission(permission))
             return;
 
-        ItemStack newItem = item.clone();
+        final ItemStack newItem = this.buildItem(player);
 
-        if (getConfigurationSection() != null && getConfigurationSection().contains("username")) {
-            String skullName = TextUtil.raw(PlaceholderUtil
-                    .setPlaceholders(getConfigurationSection().getString("username", player.getName()), player));
-            OfflinePlayer skullPlayer = Bukkit.getOfflinePlayer(skullName);
-
-            newItem = new ItemStackBuilder(newItem).setSkullOwner(skullPlayer).build();
+        if (this.refreshTaskId == -1 && this.getConfigurationSection() != null) {
+            this.refreshTaskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(this.getPlugin(), () -> {
+                Bukkit.getOnlinePlayers().forEach(this::refreshItem);
+            }, 0L, this.getRefreshRate());
         }
 
         player.getInventory().setItem(slot, newItem);
-        hotbarManager.getPlayers().add(player.getUniqueId());
+
+        Map<UUID, List<HotbarItem>> players = hotbarManager.getPlayers();
+
+        if (players.containsKey(player.getUniqueId())) {
+            players.get(player.getUniqueId()).add(this);
+
+            return;
+        }
+
+        List<HotbarItem> items = new ArrayList<>();
+
+        items.add(this);
+        players.put(player.getUniqueId(), items);
+    }
+
+    protected ItemStack buildItem(final Player player) {
+        final ItemStack item = this.buildRawItem(player);
+        this.setMeta(item);
+        return item;
+    }
+
+    protected ItemStack buildRawItem(final Player player) {
+        return ItemStackBuilder.getItemStack(this.getConfigurationSection(), player).build();
+    }
+
+    private void setMeta(final ItemStack item) {
+        final ItemMeta meta = item.getItemMeta();
+        final PersistentDataContainer pdc = meta.getPersistentDataContainer();
+
+        pdc.set(NamespacedKey.minecraft("hotbar-item"), PersistentDataType.STRING, this.getKeyValue());
+        item.setItemMeta(meta);
+    }
+
+    public void refreshItem(final Player player) {
+        if ((this.permission != null && !player.hasPermission(this.permission)) || !this.isRefreshEnabled(player)) {
+            return;
+        }
+
+        player.getInventory().setItem(this.slot, this.buildItem(player));
     }
 
     public void removeItem(Player player) {
@@ -144,6 +179,10 @@ public abstract class HotbarItem implements Listener {
         }
 
         hotbarManager.getPlayers().remove(player.getUniqueId());
+        if (Bukkit.getOnlinePlayers().size() == 1) {
+            Bukkit.getScheduler().cancelTask(this.refreshTaskId);
+            this.refreshTaskId = -1;
+        }
     }
 
     @EventHandler
