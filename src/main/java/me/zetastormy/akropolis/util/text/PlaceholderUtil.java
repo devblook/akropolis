@@ -81,7 +81,8 @@ public class PlaceholderUtil {
     private static String getSongLoopStatus() {
         SongPlayerManager songPlayerManager = AkropolisPlugin.getInstance().getSongPlayerManager();
 
-
+        // TODO
+        return "";
     }
 
     /**
