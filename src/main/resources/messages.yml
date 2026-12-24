@@ -63,13 +63,14 @@ Messages:
       - "<dark_gray>/<gold>akropolis holo removeline <id> <line> <dark_gray>- <gray>Remove a line from a hologram"
     SONG_PLAYER:
       - "<prefix> <gray>The following song player commands are available<dark_gray>:"
-      - "<dark_gray>/<gold>akropolis sp status <dark_gray>- <gray>Get information about the status of the song player"
-      - "<dark_gray>/<gold>akropolis sp skip <dark_gray>- <gray>Skip to the next song"
-      - "<dark_gray>/<gold>akropolis sp loop <dark_gray>- <gray>Play the current song in a loop"
-      - "<dark_gray>/<gold>akropolis sp play <index> <dark_gray>- <gray>Play a specific song from the queue"
-      - "<dark_gray>/<gold>akropolis sp queue <dark_gray>- <gray>See the current queue"
-      - "<dark_gray>/<gold>akropolis sp setvol <volume> <dark_gray>- <gray>Set the volume of the song player"
-      - "<dark_gray>/<gold>akropolis sp setpos <dark_gray>- <gray>Set the position of the positional song player"
+      - "<dark_gray>/<gold>songplayer status <dark_gray>- <gray>Get information about the status of the song player"
+      - "<dark_gray>/<gold>songplayer skip <dark_gray>- <gray>Skip to the next song"
+      - "<dark_gray>/<gold>songplayer loop <dark_gray>- <gray>Play the current song in a loop"
+      - "<dark_gray>/<gold>songplayer play <index> <dark_gray>- <gray>Play a specific song from the queue"
+      - "<dark_gray>/<gold>songplayer queue <dark_gray>- <gray>See the current queue"
+      - "<dark_gray>/<gold>songplayer setvol <volume> <dark_gray>- <gray>Set the volume of the song player"
+      - "<dark_gray>/<gold>songplayer setpos <dark_gray>- <gray>Set the position of the positional song player"
+      - "<dark_gray>/<gold>songplayer toggle <dark_gray>- <gray>Toggles the song player on/off just for yourself"
 
   GAMEMODE:
     GAMEMODE_CHANGE: "<prefix> <gray>You have changed gamemode to <green><gamemode>."
