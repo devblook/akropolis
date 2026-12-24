@@ -63,5 +63,8 @@ public class SongPlayerCommand extends InjectableCommand {
             }, 20L);
             return;
         }
+
+        // Send help message when unknown subcommand is used
+        Message.HELP_SONG_PLAYER.toComponentList().forEach(sender::sendMessage);
 	}
 }
