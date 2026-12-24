@@ -20,6 +20,7 @@
 package me.zetastormy.akropolis.module;
 
 public enum ModuleType {
+    SONG_PLAYER,
     ANTI_WDL,
     CHAT_FORMAT,
     CHAT_LOCK,
@@ -40,6 +41,5 @@ public enum ModuleType {
     PLAYER_LISTENER,
     PLAYER_OFFHAND_LISTENER,
     BOSS_BAR_BROADCAST,
-    SONG_PLAYER,
     FIGHT_MODE
 }
