@@ -46,14 +46,18 @@ public class SongPlayerCommand extends InjectableCommand {
             return;
         }
 
-        if (args[0].equalsIgnoreCase("toggle")) {
-            final String newStatus = (songPlayerManager.togglePlayer(player) ? "enabled" : "disabled");
-            Message.SONG_PLAYER_TOGGLED.sendWithReplacement(
-                player,
-                "sp_player_status",
-                Component.text(newStatus)
-            );
-            return;
+        // User commands
+        switch (args[0].toLowerCase()) {
+            case "toggle" -> {
+                final String newStatus = (songPlayerManager.togglePlayer(player) ? "enabled" : "disabled");
+                Message.SONG_PLAYER_TOGGLED.sendWithReplacement(
+                    player,
+                    "sp_player_status",
+                    Component.text(newStatus)
+                );
+
+                return;
+            }
         }
 
         if (!sender.hasPermission(Permissions.COMMAND_SONG_PLAYER_ADMIN.getPermission())) {
@@ -61,26 +65,29 @@ public class SongPlayerCommand extends InjectableCommand {
             return;
         }
 
-        if (args[0].equalsIgnoreCase("setpos")) {
-            songPlayerManager.setLocation(player.getLocation());
-            Message.SONG_PLAYER_SET_LOCATION.send(sender);
-            return;
+        // Admin commands
+        switch (args[0].toLowerCase()) {
+            case "setpos" -> {
+                songPlayerManager.setLocation(player.getLocation());
+                Message.SONG_PLAYER_SET_LOCATION.send(sender);
+            }
+
+            case "skip" -> {
+                songPlayerManager.skip();
+
+                // Delay it, because the change is not immediate in the song player.
+                Bukkit.getScheduler().runTaskLaterAsynchronously(getPlugin(), () -> {
+                    Message.SONG_PLAYER_SKIPPED.sendWithReplacement(
+                        sender,
+                        "current_song",
+                        TextUtil.parse(songPlayerManager.getCurrentSong()));
+                }, 20L);
+            }
+
+            default -> {
+                // Send help message when unknown subcommand is used
+                Message.HELP_SONG_PLAYER.toComponentList().forEach(sender::sendMessage);
+            }
         }
-
-        if (args[0].equalsIgnoreCase("skip")) {
-            songPlayerManager.skip();
-
-            // Delay it, because the change is not immediate in the song player.
-            Bukkit.getScheduler().runTaskLaterAsynchronously(getPlugin(), () -> {
-                Message.SONG_PLAYER_SKIPPED.sendWithReplacement(
-                    sender,
-                    "current_song",
-                    TextUtil.parse(songPlayerManager.getCurrentSong()));
-            }, 20L);
-            return;
-        }
-
-        // Send help message when unknown subcommand is used
-        Message.HELP_SONG_PLAYER.toComponentList().forEach(sender::sendMessage);
 	}
 }
