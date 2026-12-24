@@ -56,6 +56,11 @@ public class SongPlayerCommand extends InjectableCommand {
             return;
         }
 
+        if (!sender.hasPermission(Permissions.COMMAND_SONG_PLAYER_ADMIN.getPermission())) {
+            Message.NO_PERMISSION.send(sender);
+            return;
+        }
+
         if (args[0].equalsIgnoreCase("setpos")) {
             songPlayerManager.setLocation(player.getLocation());
             Message.SONG_PLAYER_SET_LOCATION.send(sender);
