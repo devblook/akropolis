@@ -58,6 +58,12 @@ public class SongPlayerCommand extends InjectableCommand {
 
                 return;
             }
+
+            case "status" -> {
+                Message.SONG_PLAYER_STATUS.sendAsList(player);
+
+                return;
+            }
         }
 
         if (!sender.hasPermission(Permissions.COMMAND_SONG_PLAYER_ADMIN.getPermission())) {
