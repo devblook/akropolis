@@ -115,6 +115,7 @@ Messages:
     SET_VOLUME: "<prefix> <gray>Volume set to <yellow><song_volume><gray>."
     SET_LOCATION: "<prefix> <green>You have successfully set the song player location."
     NOT_LOADED: "<prefix> <red>The song player isn't loaded."
+    TOGGLED: "<prefix> <gray>Your song player is now <yellow><sp_player_status><gray>."
 
   FIGHT_MODE:
     ACTIVATE_DELAY: "<prefix> <gray>Activating fight mode in <red><seconds> second(s)."

@@ -174,18 +174,50 @@ public class SongPlayerManager extends Module implements LifeCycle {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (songPlayer == null || inDisabledWorld(event.getPlayer().getLocation()))
-            return;
+        this.addPlayer(event.getPlayer());
+    }
 
-        songPlayer.addPlayer(event.getPlayer());
+    public void addPlayer(final Player player) {
+        if (this.songPlayer == null || this.inDisabledWorld(player.getLocation())) {
+            return;
+        }
+
+        this.songPlayer.addPlayer(player);
     }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
-        if (songPlayer == null)
-            return;
+        this.removePlayer(event.getPlayer());
+    }
 
-        songPlayer.removePlayer(event.getPlayer());
+    public void removePlayer(final Player player) {
+        if (songPlayer == null) {
+            return;
+        }
+
+        this.songPlayer.removePlayer(player);
+    }
+
+    /**
+    *
+    * @param player player
+    * @return whether the player's song player is now enabled or disabled
+ */
+    public boolean togglePlayer(final Player player) {
+        if (songPlayer == null) {
+            return false;
+        }
+
+        if (this.isListening(player)) {
+            this.removePlayer(player);
+            return false;
+        } else {
+            this.addPlayer(player);
+            return true;
+        }
+    }
+
+
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

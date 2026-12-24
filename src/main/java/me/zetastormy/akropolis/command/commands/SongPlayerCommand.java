@@ -12,6 +12,7 @@ import me.zetastormy.akropolis.command.InjectableCommand;
 import me.zetastormy.akropolis.config.Message;
 import me.zetastormy.akropolis.module.modules.world.SongPlayerManager;
 import me.zetastormy.akropolis.util.text.TextUtil;
+import net.kyori.adventure.text.Component;
 
 public class SongPlayerCommand extends InjectableCommand {
     private final AkropolisPlugin plugin;
@@ -42,6 +43,16 @@ public class SongPlayerCommand extends InjectableCommand {
 
         if (songPlayerManager.getSongPlayer() == null) {
             Message.SONG_PLAYER_NOT_LOADED.send(sender);
+            return;
+        }
+
+        if (args[0].equalsIgnoreCase("toggle")) {
+            final String newStatus = (songPlayerManager.togglePlayer(player) ? "enabled" : "disabled");
+            Message.SONG_PLAYER_TOGGLED.sendWithReplacement(
+                player,
+                "sp_player_status",
+                Component.text(newStatus)
+            );
             return;
         }
 
