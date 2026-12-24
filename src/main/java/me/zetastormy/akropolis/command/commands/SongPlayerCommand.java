@@ -33,7 +33,7 @@ public class SongPlayerCommand extends InjectableCommand {
             return;
         }
 
-        if (args.length == 1) {
+        if (args.length == 0) {
             Message.HELP_SONG_PLAYER.toComponentList().forEach(sender::sendMessage);
             return;
         }
@@ -45,12 +45,13 @@ public class SongPlayerCommand extends InjectableCommand {
             return;
         }
 
-        if (args[1].equalsIgnoreCase("setpos")) {
+        if (args[0].equalsIgnoreCase("setpos")) {
             songPlayerManager.setLocation(player.getLocation());
             Message.SONG_PLAYER_SET_LOCATION.send(sender);
+            return;
         }
 
-        if (args[1].equalsIgnoreCase("skip")) {
+        if (args[0].equalsIgnoreCase("skip")) {
             songPlayerManager.skip();
 
             // Delay it, because the change is not immediate in the song player.
@@ -60,6 +61,7 @@ public class SongPlayerCommand extends InjectableCommand {
                     "current_song",
                     TextUtil.parse(songPlayerManager.getCurrentSong()));
             }, 20L);
+            return;
         }
 	}
 }
