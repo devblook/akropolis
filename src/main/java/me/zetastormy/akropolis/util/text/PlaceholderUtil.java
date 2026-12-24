@@ -78,6 +78,16 @@ public class PlaceholderUtil {
         return songPlayerManager != null ? String.valueOf(songPlayerManager.getSongPlayer().getVolume()) : "Undefined";
     }
 
+    public static String getSongPlayerGlobalStatus() {
+        final SongPlayerManager songPlayerManager = AkropolisPlugin.getInstance().getSongPlayerManager();
+        return songPlayerManager != null ? (songPlayerManager.isPlaying() ? "enabled" : "disabled") : "disabled";
+    }
+
+    public static String getSongPlayerPlayerStatus(final Player player) {
+        final SongPlayerManager songPlayerManager = AkropolisPlugin.getInstance().getSongPlayerManager();
+        return songPlayerManager != null ? (songPlayerManager.isListening(player) ? "enabled" : "disabled") : "disabled";
+    }
+
     private static String getSongLoopStatus() {
         SongPlayerManager songPlayerManager = AkropolisPlugin.getInstance().getSongPlayerManager();
 
@@ -105,7 +115,8 @@ public class PlaceholderUtil {
         pushTagResolver(tagResolvers, "current_song", Component.text(getCurrentSong()));
         pushTagResolver(tagResolvers, "next_song", Component.text(getNextSong()));
         pushTagResolver(tagResolvers, "song_volume", Component.text(getSongVolume()));
-        pushTagResolver(tagResolvers, "loop_song", Component.text(getNextSong()));
+        pushTagResolver(tagResolvers, "loop_song", Component.text(getSongLoopStatus()));
+        pushTagResolver(tagResolvers, "sp_global_status", Component.text(getSongPlayerGlobalStatus()));
 
         return tagResolvers;
     }
@@ -126,6 +137,7 @@ public class PlaceholderUtil {
         pushTagResolver(tagResolvers, "ping", Component.text(player.getPing()));
         pushTagResolver(tagResolvers, "world", Component.text(player.getWorld().getName()));
         pushTagResolver(tagResolvers, "location", Component.text(formatLocation(player.getLocation())));
+        pushTagResolver(tagResolvers, "sp_player_status", Component.text(getSongPlayerPlayerStatus(player)));
 
         if (papi) {
             tagResolvers.push(papiTag(player));

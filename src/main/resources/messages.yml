@@ -97,6 +97,8 @@ Messages:
   SONG_PLAYER:
     STATUS:
       - "<prefix> <gray>Current status of the song player<dark_gray>:"
+      - "<dark_gray>- <gray>Global status<dark_gray>: <yellow><sp_global_status>"
+      - "<dark_gray>- <gray>Your status<dark_gray>: <yellow><sp_player_status>"
       - "<dark_gray>- <gray>Currently playing<dark_gray>: <yellow><current_song>"
       - "<dark_gray>- <gray>Next song<dark_gray>: <yellow><next_song>"
       - "<dark_gray>- <gray>Volume<dark_gray>: <yellow><song_volume>"

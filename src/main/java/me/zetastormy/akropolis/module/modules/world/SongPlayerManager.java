@@ -172,6 +172,14 @@ public class SongPlayerManager extends Module implements LifeCycle {
         return songPlayer;
     }
 
+    public boolean isPlaying() {
+        if (this.songPlayer != null) {
+            return this.songPlayer.isPlaying();
+        }
+
+        return false;
+    }
+
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
         this.addPlayer(event.getPlayer());
@@ -217,7 +225,12 @@ public class SongPlayerManager extends Module implements LifeCycle {
         }
     }
 
+    public boolean isListening(final Player player) {
+        if (songPlayer == null) {
+            return false;
+        }
 
+        return this.songPlayer.getPlayerUUIDs().contains(player.getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
