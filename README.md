@@ -13,7 +13,11 @@
 
 </div>
 
-Akropolis runs the lobby of a Minecraft network: what players see when they join, how they move around and how they get to your other servers. It keeps the features of DeluxeHub, uses [MiniMessage](https://docs.advntr.dev/minimessage/format.html) for every text and is built on the Paper API.
+Akropolis runs the lobby of a Minecraft network: what players see when they join, how they move around and how they get to your other servers. It keeps the proven features of its predecessor DeluxeHub and focuses on modernization and performance:
+
+- [MiniMessage](https://docs.advntr.dev/minimessage/format.html) for every text, with gradients and any color
+- The Paper API for speed and stability
+- Current Java versions
 
 | Scoreboard and tab list | Server selector |
 |---|---|
